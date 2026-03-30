@@ -1,0 +1,53 @@
+# SO-101 メモ（PhysicalAI-test / lerobot）
+
+## USB ポート（参考・環境で変わる場合あり）
+# Follower（robot）: /dev/tty.usbmodem5AF71332921
+# Leader（teleop）:  /dev/tty.usbmodem5AB90670161
+# VID:PID 1A86:55D3（USB Single Serial）
+
+## キャリブレーション ID（recording.yaml と揃える）
+# Follower: red   → --robot.id=red
+# Leader:  blue  → --teleop.id=blue
+
+## データ収録（YAML 推奨・詳細は recording.yaml が正）
+# PhysicalAI-test から:
+#   lerobot-record --config_path lerobot/config/recording.yaml
+# lerobot ディレクトリから:
+#   lerobot-record @config/recording.yaml
+
+## 同じ内容をコマンド1行で書く例
+lerobot-record \
+  --robot.type=so101_follower \
+  --robot.port=/dev/tty.usbmodem5AF71332921 \
+  --robot.id=red \
+  --robot.cameras='{front: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}}' \
+  --teleop.type=so101_leader \
+  --teleop.port=/dev/tty.usbmodem5AB90670161 \
+  --teleop.id=blue \
+  --dataset.repo_id=YukiHSun/so101_test \
+  --dataset.single_task="Grasp a block and put on the place." \
+  --dataset.episode_time_s=30 \
+  --dataset.reset_time_s=30 \
+  --dataset.num_episodes=1 \
+  --dataset.push_to_hub=true \
+  --dataset.private=true \
+  --display_data=false \
+  --resume=false \
+  --policy.path=YukiHSun/act_so101_test
+
+# ※ teleop と policy は同時指定可（テレオペしつつポリシーも使う用途など）
+
+## 既存データセットに続きから録画する場合
+# recording.yaml は resume: true / num_episodes はファイルの値を参照
+# コマンド行なら上記の --resume=true を維持
+
+## 同じ repo_id で最初からやり直す（上書き）
+#   rm -rf ~/.cache/huggingface/lerobot/YukiHSun/so101_test
+#   その後 resume=false で実行
+
+## ポリシーのみ・別 repo で評価記録するとき（例）
+# HF_USER=$(hf auth whoami | head -n 1)
+# --policy.path=YukiHSun/act_so101_test \
+# --dataset.repo_id=${HF_USER}/eval_so101_test \
+# --dataset.push_to_hub=false
+# （teleop 行は省略する場合は policy 必須）

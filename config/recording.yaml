@@ -1,0 +1,33 @@
+# SO-101 データ収録用設定（lerobot-record）
+# 使い方（lerobot リポジトリのルート、またはパスを合わせて）:
+#   lerobot-record @config/recording.yaml
+# repo_id の YOUR_HF_USERNAME は Hugging Face のユーザー名に置き換えてください。
+
+robot:
+  type: so101_follower
+  port: /dev/tty.usbmodem5AF71332921
+  id: red
+  cameras:
+    front:
+      type: opencv
+      index_or_path: 0
+      width: 640
+      height: 480
+      fps: 30
+
+teleop:
+  type: so101_leader
+  port: /dev/tty.usbmodem5AB90670161
+  id: blue
+
+dataset:
+  repo_id: YukiHSun/so101_test
+  single_task: "Grasp a block and put on the place."
+  episode_time_s: 30
+  reset_time_s: 30
+  num_episodes: 1
+  push_to_hub: true
+  private: true
+
+display_data: true
+resume: true
