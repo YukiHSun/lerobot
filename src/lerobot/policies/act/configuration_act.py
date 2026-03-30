@@ -128,6 +128,9 @@ class ACTConfig(PreTrainedConfig):
     optimizer_weight_decay: float = 1e-4
     optimizer_lr_backbone: float = 1e-5
 
+    # Hugging Face Hub 上の古い/新しいチェックポイント互換（PEFT / LoRA 学習時に付与されることがある）
+    use_peft: bool = False
+
     def __post_init__(self):
         super().__post_init__()
 
